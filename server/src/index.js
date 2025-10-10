@@ -2,7 +2,7 @@ import express from "express";
 import cors from "cors";
 import uploadRoute from "./routes/fileUpload.js";
 const app = express();
-const PORT = process.env.PORT || 8000;
+const PORT = 8000;
 
 app.use(cors());
 

@@ -1,11 +1,20 @@
 import { useGlobalContext } from "@/context/GlobalContext"
 import { Mic, Plus, Send, Paperclip, Image, FileText, X } from "lucide-react"
-import { useState, useRef, useEffect } from "react"
+import { useState, useRef, useEffect, FormEvent, KeyboardEvent } from "react"
 
-const Chatbot = () => {
-  const { name } = useGlobalContext();
-  const [dropdown, setDropdown] = useState(false)
-  const [messages, setMessages] = useState([
+type MessageType = 'user' | 'bot'
+
+interface Message {
+  id: number
+  type: MessageType
+  content: string
+  timestamp: Date
+}
+
+const Chatbot: React.FC = () => {
+  const { name } = useGlobalContext()
+  const [dropdown, setDropdown] = useState<boolean>(false)
+  const [messages, setMessages] = useState<Message[]>([
     {
       id: 1,
       type: 'bot',
@@ -13,10 +22,11 @@ const Chatbot = () => {
       timestamp: new Date()
     }
   ])
-  const [inputValue, setInputValue] = useState('')
-  const [isTyping, setIsTyping] = useState(false)
-  const messagesEndRef = useRef(null)
-  const inputRef = useRef(null)
+  const [inputValue, setInputValue] = useState<string>('')
+  const [isTyping, setIsTyping] = useState<boolean>(false)
+
+  const messagesEndRef = useRef<HTMLDivElement | null>(null)
+  const inputRef = useRef<HTMLInputElement | null>(null)
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
@@ -26,9 +36,9 @@ const Chatbot = () => {
     scrollToBottom()
   }, [messages, isTyping])
 
-  const generateBotResponse = (userMessage) => {
+  const generateBotResponse = (userMessage: string) => {
     const lowerMessage = userMessage.toLowerCase()
-    
+
     if (lowerMessage.includes('hello') || lowerMessage.includes('hi')) {
       return 'Hello! How can I assist you today?'
     } else if (lowerMessage.includes('email')) {
@@ -44,12 +54,12 @@ const Chatbot = () => {
     }
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = (e?: FormEvent<HTMLFormElement | HTMLDivElement>) => {
     e?.preventDefault()
     
     if (!inputValue.trim()) return
 
-    const userMessage = {
+    const userMessage: Message = {
       id: messages.length + 1,
       type: 'user',
       content: inputValue,
@@ -61,64 +71,64 @@ const Chatbot = () => {
     setIsTyping(true)
 
     setTimeout(() => {
-      const botResponse = {
+      const botResponse: Message = {
         id: messages.length + 2,
         type: 'bot',
         content: generateBotResponse(inputValue),
         timestamp: new Date()
       }
-      
+
       setMessages(prev => [...prev, botResponse])
       setIsTyping(false)
     }, 1000 + Math.random() * 1000)
   }
 
-  const handleKeyPress = (e) => {
+  const handleKeyPress = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault()
       handleSubmit()
     }
   }
 
-  const handleAttachment = (type) => {
+  const handleAttachment = (type: 'file' | 'image' | 'document') => {
     setDropdown(false)
-    const fileTypes = {
+    const fileTypes: Record<string, string> = {
       file: 'any file',
       image: 'an image',
       document: 'a document'
     }
-    
-    const botMessage = {
+
+    const botMessage: Message = {
       id: messages.length + 1,
       type: 'bot',
       content: `File upload feature coming soon! You'll be able to upload ${fileTypes[type] || 'files'} here.`,
       timestamp: new Date()
     }
-    
+
     setMessages(prev => [...prev, botMessage])
   }
 
   const handleVoiceInput = () => {
-    const botMessage = {
+    const botMessage: Message = {
       id: messages.length + 1,
       type: 'bot',
       content: 'Voice input feature is currently in development. Stay tuned!',
       timestamp: new Date()
     }
-    
+
     setMessages(prev => [...prev, botMessage])
   }
 
-  const formatTime = (date) => {
+  const formatTime = (date: Date) => {
     return date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
   }
 
   return (
     <div className="min-h-screen font-sans flex items-center justify-center p-4">
       <div className="w-full max-w-4xl h-[90vh] flex flex-col">
-        <div className="rounded-b-3xl p-6 relative">
+        <div className="rounded-b-3xl relative">
           {dropdown && (
-            <div className="absolute bottom-full left-6 mb-2 bg-[#1a2332] border border-[#718FD6]/30 rounded-2xl shadow-[0px_0px_20px_#2B3340] overflow-hidden">
+            <div className="absolute bottom-full mb-1 bg-[#1a2332] border border-[#718FD6]/30 rounded-2xl shadow-[0px_0px_20px_#2B3340] overflow-hidden">
               <button
                 onClick={() => handleAttachment('file')}
                 className="flex items-center gap-3 px-4 py-3 hover:bg-white/5 transition-all w-full text-left"
@@ -143,16 +153,12 @@ const Chatbot = () => {
             </div>
           )}
 
-          <div className="flex items-center gap-2 rounded-2xl border bg-[#161D2D] border-[#718FD6] shadow-inner">
+          <div className="flex items-center gap-2 rounded-2xl border bg-[#161D2D] border-[#718FD6] shadow-[0px_20px_20px_#2B3340]">
             <button
               onClick={() => setDropdown(!dropdown)}
-              className="p-3 hover:bg-white/5 transition-all rounded-l-2xl group relative"
+              className="p-[16px] hover:bg-white/5 transition-all rounded-l-2xl group relative cursor-pointer"
             >
-              {dropdown ? (
-                <X className="text-[#65728F] group-hover:text-white transition-colors" />
-              ) : (
-                <Plus className="text-[#65728F] group-hover:text-white transition-colors" />
-              )}
+              <Plus className={`text-[#65728F] group-hover:text-white transition-all ${dropdown ? "rotate-45" : ""}`} />
             </button>
             
             <input
@@ -167,22 +173,22 @@ const Chatbot = () => {
             
             <button
               onClick={handleVoiceInput}
-              className="p-3 hover:bg-white/5 transition-all group"
+              className="p-[16px] hover:bg-white/5 transition-all group cursor-pointer"
             >
               <Mic className="text-[#65728F] group-hover:text-white transition-colors" />
             </button>
             
             <button
-              onClick={handleSubmit}
+              onClick={(e) => handleSubmit(e)}
               disabled={!inputValue.trim()}
-              className="p-3 m-2 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 transition-all rounded-xl duration-200 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 shadow-lg"
+              className="p-3 m-2 bg-gradient-to-r cursor-pointer from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 transition-all rounded-xl duration-200 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 shadow-lg"
             >
               <Send className="text-white" size={18} />
             </button>
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-6 space-y-4 scrollbar scrollbar-thumb-emerald-500 scrollbar-track-transparent scrollbar-rounded">
+        <div className="flex-1 overflow-y-auto space-y-4 pr-4 scrollbar-thumb-emerald-500 scrollbar-thin scrollbar-track-transparent scrollbar-rounded">
           {messages.map((message) => (
             <div
               key={message.id}

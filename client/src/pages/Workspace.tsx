@@ -67,7 +67,6 @@ export default function Flow() {
   const onConnect = (connection: Connection) => setEdges(eds => addEdge(connection, eds));
 
   const [uploaded, setUploaded] = useState(false)
-  const [file, setFile] = useState();
   const [exportPop, setExportPop] = useState<boolean>(false);
 
   const onDragStart = (event: React.DragEvent<HTMLDivElement>, label: string, type: string) => {

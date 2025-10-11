@@ -3,11 +3,16 @@ import axios from "axios";
 import { useDebounce } from "use-debounce";
 import { GlobalContext } from "../context/GlobalContext";
 
+interface TeamMember {
+  teamId: number;
+  userId: number;
+}
+
 interface ViewteamProps {
   team: {
     name: string;
     description: string;
-    members: Array<unknown>;
+    members: TeamMember[];
     workflow: unknown;
   };
   onClose: () => void;
@@ -41,8 +46,13 @@ export const Viewteam: React.FC<ViewteamProps> = ({ team, onClose }) => {
     fetchUsers();
   }, [id, debouncedSearch]);
 
-  const handleAddMember = (user: any) => {
-    console.log(user);
+  const handleAddMember = async(user: any) => {
+    try{
+      await axios.post(`${import.meta.env.VITE_BACKEND_URL}/workspaces/add-team-member`,{teamId,userId:user.id},{withCredentials:true})
+    }
+    catch(err){
+
+    }
     setSearch("");
     setUserResults([]);
   };

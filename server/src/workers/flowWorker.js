@@ -75,5 +75,3 @@ const worker = new Worker(
 // --- Listen to events ---
 worker.on("completed", (job) => console.log(`Job ${job.id} fully completed`));
 worker.on("failed", (job, err) => console.error(`Job ${job.id} failed:`, err));
-
-console.log("Worker ready and listening for jobs...");

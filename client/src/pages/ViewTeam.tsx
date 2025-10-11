@@ -3,29 +3,23 @@ import axios from "axios";
 import { useDebounce } from "use-debounce";
 import { GlobalContext } from "../context/GlobalContext";
 
-interface TeamMember {
-  teamId: number;
-  userId: number;
-}
-
 interface ViewteamProps {
   team: {
     name: string;
     description: string;
-    members: TeamMember[];
+    members: Array<any>;
     workflow: unknown;
   };
   onClose: () => void;
 }
 
-export const Viewteam: React.FC<ViewteamProps> = ({ team, onClose }) => {
+export const ViewTeam: React.FC<ViewteamProps> = ({ team, onClose }) => {
   const [search, setSearch] = useState("");               
   const [debouncedSearch] = useDebounce(search, 500); 
-    
+  const teamId = team.members[0]?.teamId;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const [userResult, setUserResult] = useState<any>(null); 
+  const [userResults, setUserResults] = useState<any>(null); 
   const {id} = useContext(GlobalContext);
-
 
   useEffect(() => {
     if (debouncedSearch.trim() === "") {
@@ -68,7 +62,7 @@ export const Viewteam: React.FC<ViewteamProps> = ({ team, onClose }) => {
         <h2 className="text-2xl font-bold text-indigo-300 mb-2">{team.name}</h2>
         <p className="text-gray-400 mb-4">{team.description}</p>
         <p className="text-gray-300 font-medium mb-4">
-          Members: {team.members.length}
+          Members: {team.members.length || 0}
         </p>
 
         <div className="mb-4">
@@ -87,7 +81,7 @@ export const Viewteam: React.FC<ViewteamProps> = ({ team, onClose }) => {
             </div>
           )}
 
-          {userResults.length > 0 && (
+          {userResults && userResults.length > 0 && (
             <div className="mt-2 bg-gray-700 rounded divide-y divide-gray-600 max-h-48 overflow-y-auto">
               {userResults.map((user: any) => (
                 <div

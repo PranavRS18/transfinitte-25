@@ -66,6 +66,9 @@ export default function Flow() {
   const onEdgesChange = (changes: EdgeChange[]) => setEdges(eds => applyEdgeChanges(changes, eds));
   const onConnect = (connection: Connection) => setEdges(eds => addEdge(connection, eds));
 
+  const [uploaded, setUploaded] = useState(false)
+  const [file, setFile] = useState();
+
   const onDragStart = (event: React.DragEvent<HTMLDivElement>, label: string, type: string) => {
     const data = JSON.stringify({ label, type });
     event.dataTransfer.setData('application/reactflow', data);
@@ -148,7 +151,7 @@ export default function Flow() {
     },
     {
       type: 'MID',
-      label: 'Vector DB',
+      label: 'VectorDB',
       component: <Dropdown label="Select DB" options={['Faiss', 'pgvector', 'Pinecone', 'Qdrant (Managed)']} />,
     },
     {
@@ -158,7 +161,7 @@ export default function Flow() {
     },
     {
       type: 'END',
-      label: 'File to Text',
+      label: 'FiletoText',
       component: <div className="text-[6px] text-gray-400 font-semibold">Yea Sure Lol</div>,
     },
     {
@@ -168,35 +171,22 @@ export default function Flow() {
     },
     {
       type: 'END',
-      label: 'Send Email',
+      label: 'SendEmail',
       component: <EmailForm />,
     },
     {
       type: 'BEGIN',
       label: 'Document',
-      component: <UploadBox />,
+      component: <UploadBox  />,
     },
   ];
 
   const nodeTypeMap: Record<string, NodeType> = {};
   nodeTypesList.forEach((n) => { nodeTypeMap[n.label] = n; });
 
-  const handleSubmit = () => {
-    const formData = new FormData();
-    formData.append('file', new Blob([]));
-    formData.append('flow', JSON.stringify(flowOrder));
-    formData.append('data', JSON.stringify(nodeInputsMap))
-
-    axios.post(`${import.meta.env.VITE_BACKEND_URL}/task/run-flow`, formData, {
-      headers: {"Content-Type": "multipart/form-data"}
-    })
-    .then(response => {
-      console.log('Flow submitted successfully:', response.data);
-    })
-    .catch(error => {
-      console.error('Error submitting flow:', error);
-    });
-    toast.success("Flow submitted! Check console for details.");
+  const handleExport = () => {
+    console.log("Flow Order:", flowOrder);
+    console.log("Node Inputs:", nodeInputsMap);
   }
 
   const DefaultNode = ({ data }: { data: AIFlowNodeData }) => {
@@ -216,7 +206,10 @@ export default function Flow() {
               ...prev,
               [label]: [...(prev[label] || []), value],
             }));
-            console.log("Node Input Values Updated:", { ...nodeInputValues, [label]: [...(nodeInputValues[label] || []), value] });
+            if (data.label == "Document"){
+              setUploaded(true)
+              setFile(value)
+            }
           },
         })
       : component;
@@ -231,11 +224,6 @@ export default function Flow() {
         {data.label !== 'Start' && <Handle type="target" position={Position.Left} />}
         <div className="text-[8px] mb-2">{data.label}</div>
         <div>{renderedComponent}</div>
-        {data.label === 'Output' && (
-          <button onClick={handleSubmit} className="border-blue-950 text-blue-900 border px-3 py-1 text-[6px] rounded-md hover:bg-[#002e57]/20 hover:text-black transition-all duration-200 cursor-pointer">
-            Submit
-          </button>
-        )}
         {data.label !== 'Output' && <Handle type="source" position={Position.Right} />}
       </div>
     );
@@ -282,10 +270,27 @@ export default function Flow() {
     return orderWithLabels;
   }
 
-  const handleExport = () => {
+  const handleSubmit = () => {
     console.log("Flow Order:", flowOrder);
     console.log("Node Inputs:", nodeInputsMap);
-    toast.success("Flow order and inputs logged to console");
+    const formData = new FormData();
+    if (uploaded) {
+      const allFiles = (nodeInputsMap.Document || []).filter(f => f instanceof File);
+      formData.append('file', allFiles[0])
+    }
+    formData.append('flow', JSON.stringify(flowOrder));
+    formData.append('data', JSON.stringify(nodeInputsMap))
+
+    axios.post(`${import.meta.env.VITE_BACKEND_URL}/task/run-flow`, formData, {
+      headers: {"Content-Type": "multipart/form-data"}
+    })
+    .then(response => {
+      console.log('Flow submitted successfully:', response.data);
+    })
+    .catch(error => {
+      console.error('Error submitting flow:', error);
+    });
+    toast.success("Flow submitted! Check console for details.");
   };
 
   useEffect(() => {
@@ -293,9 +298,6 @@ export default function Flow() {
     setFlowOrder(order);
   }, [nodes, edges]);
 
-  useEffect(() => {
-    console.log("Current flow order:", flowOrder);
-  }, [flowOrder]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -382,7 +384,9 @@ export default function Flow() {
             </ReactFlow>
           </div>
         </div>
-
+        <button onClick={handleSubmit} className="border-blue-950 bg-blue-600 font-semibold text-white border px-3 py-1 text-xl rounded-md hover:bg-blue-500 transition-all duration-200 cursor-pointer">
+            Submit
+        </button>
         <Chatbot />
       </div>
     </Layout>

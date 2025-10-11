@@ -28,6 +28,7 @@ export default function EmailForm({ nodeLabel, onValueChange }: EmailFormProps) 
         value={email}
         onBlur={e => setEmailFinale(e.target.value)}
         onChange={e => setEmail(e.target.value)}
+        className="text-[8px]"
       />
       <input
         type="text"
@@ -35,6 +36,7 @@ export default function EmailForm({ nodeLabel, onValueChange }: EmailFormProps) 
         value={subject}
         onBlur={e => setSubjectFinale(e.target.value)}
         onChange={e => setSubject(e.target.value)}
+        className="text-[8px]"
       />
     </div>
   );

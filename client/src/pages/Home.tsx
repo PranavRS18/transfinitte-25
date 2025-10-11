@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import Layout from "../components/Layout/Layout";
 import { Viewteam } from "./Viewteam";
 import axios from "axios";
+import { useContext } from "react";
+import { GlobalContext } from "../context/GlobalContext";
 
 const teams = [
   { name: "Team Alpha", members: 5, description: "Frontend & Backend Wizards" },
@@ -21,11 +23,12 @@ const personalProjects = [
 
 const Home = () => {
   const [selectedTeam, setSelectedTeam] = useState<null | typeof teams[0]>(null);
+  const {id} = useContext(GlobalContext);
 
   useEffect(()=>{
     const getTeams = async()=>{
       try{
-        const teamDeatils = await axios.get("http://localhost:8000/workspaces/get");
+        const teamDeatils = await axios.post("http://localhost:8000/workspaces/get",{userId:id},{withCredentials:true});
         console.log(teamDeatils);
       }
       catch(err){

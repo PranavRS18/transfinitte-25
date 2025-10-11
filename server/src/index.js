@@ -5,7 +5,7 @@ import authRoutes from './routes/auth.js'
 import flowRoute from './routes/flow.js'
 import workspaceRoutes from './routes/workspaces.js'
 import userRoutes from './routes/users.js'
-
+import customRoutes from "./routes/customNode.js"
 const app = express();
 app.use(express.json())
 const PORT = process.env.PORT || 8000;
@@ -28,7 +28,7 @@ app.use('/auth',authRoutes);
 app.use("/task", flowRoute);
 app.use('/workspaces', workspaceRoutes);
 app.use('/users', userRoutes)
-
+app.use("/customNode",customRoutes)
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
 });

@@ -21,7 +21,6 @@ router.post('/create-team', validateBody([
                 workflow: { nodes: [], edges: [] }
             }
         });
-        //No description in schema
         const teamWithUser = await prisma.teamMember.create({
             data: {
                 teamId: team.id,
@@ -55,6 +54,7 @@ router.post('/get', validateBody([
             select: {
                 team: {
                     select: {
+                        workspaceId: true,
                         name: true,
                         description: true,
                         members: true,

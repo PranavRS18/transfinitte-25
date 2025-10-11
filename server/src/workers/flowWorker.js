@@ -8,8 +8,7 @@ import { summarise, rag } from "../utils/ml.js";
 
 // Define Tasks which are asynchronous
 const uploadPDF = async (ctx) => {
-  console.log("upload");
-  await new Promise((r) => setTimeout(r, 200)); 
+  // No Functionality as of now
   return ctx;
 };
 

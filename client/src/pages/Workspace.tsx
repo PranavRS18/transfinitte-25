@@ -93,7 +93,6 @@ const initialEdges: Edge[] = [];
 
 export default function Flow({ type }: { type: string }) {
   const { id, loading } = useGlobalContext();
-  const { id, loading } = useGlobalContext();
   const { workspaceId } = useParams<{ workspaceId: string }>();
   const [isValid, setIsValid] = useState<boolean>(true)
   const [nodes, setNodes] = useState<Node<AIFlowNodeData>[]>(initialNodes);

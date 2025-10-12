@@ -40,9 +40,12 @@ export const rag = async (userId, query) => {
 
 export const chatbot = async (model, text) => {
   try {
-    const response = await axios.post(`${process.env.ML_SERVER}/api/chatbot`, { model_name: model, text }, {
+    const response = await axios.post(`${process.env.ML_SERVER}/api/chatbot`, { model_name: 'llama3.2:1b', text }, {
       headers: { "Content-Type": "application/json" },
     });
+    console.log("____________________-")
+    console.log(response)
+    console.log("____________________-")
     return response.data.reply;
   } catch (error) {
     console.error("Error Summarizing Text:", error);

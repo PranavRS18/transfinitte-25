@@ -26,13 +26,14 @@ import SchedulePicker from '@/components/Workspace/SchedulePicker';
 import { useGlobalContext } from '@/context/GlobalContext';
 import { Navigate, useParams } from 'react-router-dom';
 import RAGInput from '@/components/Workspace/RAGInput';
+import socket from '@/socket';
 
 interface AIFlowNodeData {
   label: string;
   style?: React.CSSProperties;
   type?: string;
   component?: React.ReactNode;
-  input?: string;
+  output?: string;
   status?: string;
 }
 
@@ -135,6 +136,10 @@ export default function Flow({ type }: { type: string }) {
     const compressed = LZString.compressToBase64(JSON.stringify(flow));
     Cookies.set('myFlow', compressed, { expires: 7 });
   };
+
+  function getNodeByLabel(label: string) {
+    return nodes.find((n) => n.data.label === label);
+  }
 
   function getNodeByLabel(label: string) {
     return nodes.find((n) => n.data.label === label);
@@ -288,6 +293,10 @@ export default function Flow({ type }: { type: string }) {
         {data.label !== 'Start' && <Handle type="target" position={Position.Left} className="w-3 h-3" />}
         <div className="text-[10px] my-2 font-semibold tracking-wide">{data.label}</div>
         <div>{renderedComponent}</div>
+        {data.output && (<div>
+          <label htmlFor="data" className='text-[8px] text-gray-300 text-left'>Output</label>
+          <div className='text-gray-500 text-[6px]'>{data.output}</div>
+        </div>)}
         {data.label !== 'Output' && <Handle type="source" position={Position.Right} className="w-3 h-3" />}
       </div>
     );
@@ -455,6 +464,56 @@ export default function Flow({ type }: { type: string }) {
     const timer = setTimeout(() => saveFlowToCookie(nodes, edges), 1000);
     return () => clearTimeout(timer);
   }, [nodes, edges]);
+
+  useEffect(() => {
+    socket.on("connect", () => console.log("✅ Connected to server"));
+    socket.on("message", (data) => console.log(data));
+
+    socket.on("progress", (ctx) => {
+      const step = ctx.step;
+      const content = ctx.context.content;
+
+      console.log("AAAAAAAA")
+      console.log(ctx)
+
+      setNodes((prevNodes) => {
+        const updatedNodes = [...prevNodes];
+        const currentNode = updatedNodes.find((n) => n.data.label === step);
+        if (!currentNode) return prevNodes;
+
+        currentNode.data = {
+          ...currentNode.data,
+          status: "completed",
+          output: content,
+          style: {...currentNode.data.style,
+            borderColor: "#22C55E",
+            boxShadow: "0 0 10px #22C55E"
+          }
+        };
+
+        const nextNode = getNextNode(currentNode.id, edges, updatedNodes);
+        if (nextNode) {
+          nextNode.data = {
+            ...nextNode.data,
+            status: "running",
+            style: {...nextNode.data.style,
+              borderColor: "#FACC15",
+              boxShadow: "0 0 10px #FACC15"
+            }
+          };
+        }
+
+        return updatedNodes;
+      });
+    });
+
+    return () => {
+      socket.off("connect");
+      socket.off("message");
+      socket.off("progress");
+    };
+  }, [edges]);
+
 
   return (
     <Layout showFooter={false}>

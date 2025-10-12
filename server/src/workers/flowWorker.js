@@ -5,6 +5,13 @@ import { extractTextFromFile } from "../utils/ocr.js";
 import { uploadFiles } from "../middlewares/uploadFiles.js";
 import { summarise, rag, toVectorDB } from "../utils/ml.js";
 import schedule from 'node-schedule'
+import { io as Client } from "socket.io-client";
+
+const socket = Client("http://api:8000"); 
+
+socket.on("connect", ()=>{
+  console.log("connected")
+})
 
 // Define Tasks which are asynchronous
 const Document = async (ctx) => {
@@ -130,7 +137,11 @@ const worker = new Worker(
       if (!fn) throw new Error(`Unknown task: ${step}`);
       context = await fn(context);
       context.flow.shift();
+
+      console.log("emitting")
+      socket.emit("progress", {step, context})
     }
+
 
     return context;
   },

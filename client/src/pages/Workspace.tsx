@@ -232,7 +232,7 @@ export default function Flow({ type }: { type: string }) {
     {
       type: 'END',
       label: 'FiletoText',
-      component: <div className="text-[6px] text-gray-400 font-semibold">Yea Sure Lol</div>,
+      component: <div className="text-[6px] text-gray-400 font-semibold">This will convert the inserted document node into text and produce it to the next node</div>,
     },
     {
       type: 'END',

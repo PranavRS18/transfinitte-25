@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { User, Lock, Mail, LockKeyhole, Eye, EyeOff } from 'lucide-react';
 import gsap from 'gsap';
 import axios from 'axios';
@@ -6,7 +6,7 @@ import { FcGoogle } from 'react-icons/fc';
 import { useNavigate } from 'react-router-dom';
 import Layout from '@/components/Layout/Layout';
 
-const page = () => {
+const Login = () => {
   const navigate = useNavigate();
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
@@ -273,4 +273,4 @@ const page = () => {
   );
 };
 
-export default page;
+export default Login;

@@ -1,6 +1,7 @@
 import { useGlobalContext } from '@/context/GlobalContext';
 import { Mic, Plus, Send, Paperclip, Image, FileText } from 'lucide-react';
-import { useState, useRef, useEffect, FormEvent, KeyboardEvent } from 'react';
+import { useState, useRef, useEffect} from 'react';
+import type { FormEvent, KeyboardEvent } from 'react';
 import axios from 'axios';
 
 type MessageType = 'user' | 'bot';

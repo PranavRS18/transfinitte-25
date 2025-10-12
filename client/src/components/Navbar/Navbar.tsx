@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useGlobalContext } from '@/context/GlobalContext';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom';
 const Navbar = () => {
   const navigate = useNavigate();
   const [dropdown, setDropdown] = useState(false);
-  const { name, isLoggedIn } = useGlobalContext();
+  const context = useGlobalContext();
 
   const logout = async () => {
     try {
@@ -15,6 +15,11 @@ const Navbar = () => {
         {},
         { withCredentials: true },
       );
+      setDropdown(false);
+      context.setId(null);
+      context.setEmail(null);
+      context.setName("")
+      context.setIsLoggedIn(false);
       navigate('/');
     } catch (err) {
       console.error(err);
@@ -35,20 +40,20 @@ const Navbar = () => {
         </div>
 
         <div className="flex items-center space-x-6">
-          {isLoggedIn && (
+          {context.isLoggedIn && (
             <div className="flex items-center space-x-3">
-              <span className="text-white/80 text-sm">{name}</span>
+              <span className="text-white/80 text-sm">{context.name}</span>
               <div
                 onClick={() => setDropdown(!dropdown)}
                 className="w-8 h-8 cursor-pointer bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm border border-white/30"
               >
                 <span className="text-white text-sm font-medium">
-                  {name?.charAt(0).toUpperCase()}
+                  {context.name?.charAt(0).toUpperCase()}
                 </span>
               </div>
             </div>
           )}
-          {!isLoggedIn && (
+          {!context.isLoggedIn && (
             <div className="flex gap-3">
               <button
                 onClick={() => navigate('/login')}

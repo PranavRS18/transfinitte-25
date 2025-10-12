@@ -141,10 +141,6 @@ export default function Flow({ type }: { type: string }) {
     return nodes.find((n) => n.data.label === label);
   }
 
-  function getNodeByLabel(label: string) {
-    return nodes.find((n) => n.data.label === label);
-  }
-
   const saveFlowToDB = (nodes: Node<AIFlowNodeData>[], edges: Edge[]) => {
     const serializableNodes = nodes.map(({ id, type, position, data, style }) => ({
       id,
@@ -399,6 +395,12 @@ export default function Flow({ type }: { type: string }) {
       console.error("Failed to copy:", err);
     }
   };
+
+    function getNextNode(currentNodeId: string, edges: Edge[], nodes: Node[]) {
+    const edge = edges.find((e) => e.source === currentNodeId);
+    if (!edge) return null;
+    return nodes.find((n) => n.id === edge.target) || null;
+  }
 
   useEffect(() => {
     const order = getFlowOrder(nodes, edges);

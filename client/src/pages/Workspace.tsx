@@ -289,7 +289,7 @@ export default function Flow({ type }: { type: string }) {
         {data.label !== 'Start' && <Handle type="target" position={Position.Left} className="w-3 h-3" />}
         <div className="text-[10px] my-2 font-semibold tracking-wide">{data.label}</div>
         <div>{renderedComponent}</div>
-        {data.output && (<div>
+        {data.output && data.label !== "Output" && (<div>
           <label htmlFor="data" className='text-[8px] text-gray-300 text-left'>Output</label>
           <div className='text-gray-500 text-[6px]'>{data.output}</div>
         </div>)}

@@ -1,6 +1,6 @@
 import { useGlobalContext } from '@/context/GlobalContext';
 import { Mic, Plus, Send, Paperclip, Image, FileText } from 'lucide-react';
-import { useState, useRef, useEffect} from 'react';
+import { useState, useRef, useEffect } from 'react';
 import type { FormEvent, KeyboardEvent } from 'react';
 import axios from 'axios';
 
@@ -41,7 +41,7 @@ const Chatbot: React.FC = () => {
   const fetchBotResponse = async (userMessage: string) => {
     const message = axios
       .post(`${import.meta.env.VITE_BACKEND_URL}/chatbot/chat`, {
-        model: 'gemini-2.5-flash',
+        model: 'llama3.2:1b',
         text: userMessage,
       })
       .then((res) => {
